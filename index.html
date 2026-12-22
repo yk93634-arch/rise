@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100b19">
+<title>RISE 2.0</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:18px 15px 105px;
+ background:#100b19;color:#f5edff;
+ font-family:Arial,sans-serif;
+}
+header{text-align:center;padding:18px 0}
+header h1{font-size:36px;letter-spacing:7px;color:#c49aff;margin:0}
+header p{color:#a99bb8}
+.page{display:none;max-width:560px;margin:auto}
+.page.active{display:block}
+.panel{
+ background:#21182d;border:1px solid #382a49;
+ border-radius:18px;padding:20px;margin-bottom:16px
+}
+h2,h3{color:#d2aaff;margin-top:0}
+.muted{color:#a99bb8}
+.center{text-align:center}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.main-button{
+ width:100%;padding:14px;border:0;border-radius:12px;
+ background:#9259c5;color:white;font-weight:bold;margin-top:12px
+}
+.secondary-button{
+ padding:10px 13px;border:1px solid #70508c;
+ border-radius:10px;background:#30213f;color:#e4caff
+}
+.danger-button{
+ padding:10px 13px;border:1px solid #a45b70;
+ border-radius:10px;background:#492434;color:#ffd5df
+}
+input,textarea,select{
+ width:100%;padding:13px;margin:8px 0;
+ border:1px solid #49365e;border-radius:10px;
+ background:#171020;color:white
+}
+textarea{resize:vertical}
+.streak-number{
+ font-size:68px;font-weight:bold;color:#d1a4ff;margin:15px
+}
+.progress-bg{
+ height:12px;background:#493653;border-radius:20px;overflow:hidden
+}
+#progressBar{height:100%;width:0;background:#b47af0}
+.bottom-nav{
+ position:fixed;bottom:0;left:0;right:0;z-index:10;
+ display:flex;justify-content:space-around;
+ background:#1b1425;border-top:1px solid #49365e;
+ padding:10px 3px max(10px,env(safe-area-inset-bottom))
+}
+.nav-btn{
+ flex:1;border:0;background:transparent;color:#a99bb8;
+ display:flex;flex-direction:column;align-items:center;gap:5px
+}
+.nav-btn span{font-size:22px}
+.nav-btn small{font-size:11px}
+.nav-btn.active{color:#d3a5ff}
+.milestones{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.milestone{
+ text-align:center;background:#352643;padding:12px 4px;
+ border-radius:10px;color:#9f8eae;font-size:12px
+}
+.milestone.unlocked{background:#68438b;color:white}
+#calendarGrid{
+ display:grid;grid-template-columns:repeat(7,1fr);
+ gap:6px;text-align:center
+}
+#calendarGrid div{padding:10px 2px;border-radius:8px;font-size:13px}
+#calendarGrid .completed{background:#74469d;color:white}
+#calendarGrid .today{outline:2px solid #d4adff}
+.chart{
+ display:flex;align-items:end;justify-content:space-between;
+ gap:7px;height:130px;margin-top:15px
+}
+.chart-column{
+ flex:1;height:100%;display:flex;flex-direction:column;
+ justify-content:end;align-items:center;gap:7px
+}
+.chart-bar{width:75%;max-width:32px;border-radius:7px;background:#70428f}
+.chart-label{font-size:11px;color:#b6a7c5}
+.journal-entry{
+ background:#342541;padding:14px;border-radius:12px;margin-top:12px;
+ overflow-wrap:anywhere
+}
+.journal-entry small{color:#c39be9}
+.journal-entry p{white-space:pre-wrap}
+.entry-actions{display:flex;gap:8px;margin-top:12px}
+.entry-actions button{flex:1}
+.support-button{
+ display:block;text-align:center;text-decoration:none;
+ background:#9259c5;color:white;padding:15px;
+ border-radius:12px;margin-top:12px
+}
+.row{display:flex;align-items:center;gap:10px}
+.row>*{flex:1}
+.hidden{display:none!important}
+.modal{
+ position:fixed;inset:0;z-index:30;background:#08050deF;
+ display:flex;align-items:center;justify-content:center;padding:20px
+}
+.modal-card{
+ width:100%;max-width:380px;background:#241932;
+ border:1px solid #60447a;border-radius:20px;padding:24px
+}
+.small-note{font-size:12px;color:#a99bb8;line-height:1.6}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>RISE</h1>
+ <p>Become better, one day at a time.</p>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section id="homePage" class="page active">
+
+ <div class="panel center">
+  <p class="muted">YOUR CURRENT STREAK</p>
+  <div class="streak-number" id="streak">0</div>
+  <p>Days of progress 💜</p>
+  <p id="message" class="muted">Start your journey today.</p>
+ </div>
+
+ <div class="panel">
+  <h3>Your progress</h3>
+  <p>Best streak: <strong id="best">0</strong> days</p>
+  <p>Goal: <strong id="goal">30</strong> days</p>
+  <div class="progress-bg"><div id="progressBar"></div></div>
+  <p id="progressText" class="muted">0% of your goal</p>
+ </div>
+
+ <div class="panel">
+  <h3>🏆 Milestones</h3>
+  <div class="milestones">
+   <div id="m7" class="milestone">7 days</div>
+   <div id="m14" class="milestone">14 days</div>
+   <div id="m30" class="milestone">30 days</div>
+   <div id="m90" class="milestone">90 days</div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>Daily motivation</h3>
+  <p id="quote">Progress, not perfection.</p>
+  <button class="main-button" id="newQuote">New motivation</button>
+ </div>
+
+ <div class="panel">
+  <h3>☕ Support RISE</h3>
+  <p class="muted">Help support the development of more useful apps.</p>
+  <a class="support-button" href="https://buymeacoffee.com/risinghigh"
+   target="_blank" rel="noopener noreferrer">☕ Buy Me a Coffee</a>
+ </div>
+</section>
+
+<!-- CALENDAR AND STATISTICS -->
+<section id="calendarPage" class="page">
+
+ <div class="panel">
+  <h2>📅 Progress Calendar</h2>
+  <p id="calendarMonth" class="center"></p>
+  <div id="calendarGrid"></div>
+  <p class="small-note center">Purple dates show elapsed days in your tracked streak.</p>
+ </div>
+
+ <div class="panel">
+  <h2>📊 Weekly statistics</h2>
+  <div class="row center">
+   <div><h2 id="weeklyDays">0</h2><small class="muted">Tracked days</small></div>
+   <div><h2 id="weeklyPercent">0%</h2><small class="muted">Of the week</small></div>
+  </div>
+  <div id="weeklyChart" class="chart"></div>
+  <p id="weeklyMessage" class="muted center"></p>
+ </div>
+
+ <div class="panel">
+  <h2>Monthly statistics</h2>
+  <h2 id="monthlyDays">0</h2>
+  <p class="muted">Tracked days this month</p>
+  <p>Total elapsed streak days: <strong id="totalDays">0</strong></p>
+ </div>
+</section>
+
+<!-- JOURNAL -->
+<section id="journalPage" class="page">
+
+ <div class="panel">
+  <h2>📖 My Private Journal</h2>
+  <p class="muted">Your thoughts, your progress, your story.</p>
+
+  <div id="journalLocked">
+   <p>Your journal is protected by your PIN.</p>
+   <button class="main-button" id="unlockJournal">Unlock journal</button>
+  </div>
+
+  <div id="journalEditor" class="hidden">
+   <textarea id="journalInput" rows="6"
+    placeholder="Write about your day..."></textarea>
+   <button class="main-button" id="saveJournal">💜 Save Entry</button>
+   <button class="secondary-button" id="lockJournal" style="width:100%;margin-top:10px">
+    Lock journal
+   </button>
+  </div>
+ </div>
+
+ <div id="journalListPanel" class="panel hidden">
+  <h3>My entries</h3>
+  <div id="journalEntries"></div>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settingsPage" class="page">
+
+ <div class="panel">
+  <h2>⚙️ Settings</h2>
+  <label for="startDate">Journey start date</label>
+  <input type="date" id="startDate">
+  <button class="main-button" id="saveDate">Save Start Date</button>
+ </div>
+
+ <div class="panel">
+  <h3>Streak goal</h3>
+  <select id="goalSelect">
+   <option value="7">7 days</option>
+   <option value="14">14 days</option>
+   <option value="30">30 days</option>
+   <option value="60">60 days</option>
+   <option value="90">90 days</option>
+   <option value="180">180 days</option>
+   <option value="365">365 days</option>
+  </select>
+  <button class="main-button" id="saveGoal">Save Goal</button>
+ </div>
+
+ <div class="panel">
+  <h3>🔐 Journal PIN</h3>
+  <p class="small-note">Set or change the PIN used to encrypt your journal. Remember it: it cannot be recovered if forgotten.</p>
+  <button class="main-button" id="changePin">Set / Change Journal PIN</button>
+ </div>
+
+ <div class="panel">
+  <h3>🔔 Daily reminder</h3>
+  <label for="reminderTime">Reminder time</label>
+  <input type="time" id="reminderTime" value="20:00">
+  <label><input type="checkbox" id="reminderEnabled" style="width:auto"> Enable reminder</label>
+  <button class="main-button" id="saveReminder">Save reminder</button>
+  <p class="small-note">Reminders are checked while RISE is open. Background notifications are not guaranteed by Acode Preview.</p>
+ </div>
+
+ <div class="panel">
+  <h3>💾 Backup and restore</h3>
+  <p class="small-note">Export a backup of your streak and encrypted journal. Keep your journal PIN safe.</p>
+  <button class="main-button" id="exportBackup">Download backup file</button>
+  <button class="main-button" id="copyBackup">Copy backup</button>
+  <textarea id="backupText" rows="4" placeholder="Paste a backup here to restore it"></textarea>
+  <button class="secondary-button" id="restoreText" style="width:100%">Restore pasted backup</button>
+  <label for="importFile">Restore a RISE backup</label>
+  <input type="file" id="importFile" accept=".json,application/json">
+  <p class="small-note">Restoring replaces the current RISE data. Export a backup first.</p>
+ </div>
+
+ <div class="panel">
+  <h3>Start again</h3>
+  <button class="main-button" id="reset">Reset streak</button>
+ </div>
+
+ <div class="panel">
+  <h3>☕ Support RISE</h3>
+  <p class="muted">Help support the development of more useful apps.</p>
+  <a class="support-button" href="https://buymeacoffee.com/risinghigh"
+   target="_blank" rel="noopener noreferrer">☕ Buy Me a Coffee</a>
+ </div>
+
+ <div class="panel center">
+  <h3>RISE 2.0</h3>
+  <p class="muted">Build better habits. One day at a time. 💜</p>
+ </div>
+
+</section>
+</main>
+
+<nav class="bottom-nav">
+ <button class="nav-btn active" data-page="homePage"><span>⌂</span><small>Home</small></button>
+ <button class="nav-btn" data-page="calendarPage"><span>▦</span><small>Calendar</small></button>
+ <button class="nav-btn" data-page="journalPage"><span>▤</span><small>Journal</small></button>
+ <button class="nav-btn" data-page="settingsPage"><span>⚙</span><small>Settings</small></button>
+</nav>
+
+<!-- PIN MODAL -->
+<div id="pinModal" class="modal hidden">
+ <div class="modal-card">
+  <h2 id="pinTitle">Protect your journal</h2>
+  <p id="pinDescription" class="muted">Create a 4–12 digit PIN.</p>
+  <input id="pinInput" type="password" inputmode="numeric"
+   maxlength="12" placeholder="Enter PIN">
+  <input id="pinConfirm" type="password" inputmode="numeric"
+   maxlength="12" placeholder="Confirm PIN" class="hidden">
+  <button class="main-button" id="pinSubmit">Continue</button>
+  <button class="secondary-button" id="pinCancel" style="width:100%;margin-top:10px">Cancel</button>
+  <p class="small-note">Your journal uses device-side encryption where supported. Never forget your PIN.</p>
+ </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
